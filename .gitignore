@@ -1,0 +1,10 @@
+*.dll
+*.lib
+*.exp
+*.def
+*.obj
+*.exe
+*.bak
+*.ini
+.vs/
+*.res
