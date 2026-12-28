@@ -63,6 +63,7 @@ S product(P file){
  if(VerQueryValueW(buf.data(),key,&v,&len)&&len>1)return (wchar_t*)v;
  return {};
 }
+#include "games.inl"
 S category=L"Desktop";
 void foreground(){
  HWND h=GetForegroundWindow();DWORD pid=0;GetWindowThreadProcessId(h,&pid);
@@ -72,20 +73,19 @@ void foreground(){
  GetMonitorInfoW(MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST),&m);
  auto b=m.rcMonitor;
  bool full=GetWindowRect(h,&r)&&r.left<=b.left&&r.top<=b.top&&r.right>=b.right&&r.bottom>=b.bottom;
- if(prev==h&&pid==oldPid&&full==oldFull&&GetTickCount64()<until)return;
- prev=h;oldPid=pid;oldFull=full;until=GetTickCount64()+3000;
+ if(!Games::force&&prev==h&&pid==oldPid&&full==oldFull&&GetTickCount64()<until)return;
+ Games::force=false;Games::target.clear();prev=h;oldPid=pid;oldFull=full;until=GetTickCount64()+3000;
  category=L"Desktop";
  HANDLE proc=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
  if(!proc)return;
  wchar_t path[4096];DWORD n=4096;bool ok=QueryFullProcessImageNameW(proc,0,path,&n);CloseHandle(proc);
  if(!ok)return;
  P exe(path);S name=exe.filename();CharLowerBuffW(name.data(),(DWORD)name.size());
+ if(Games::blocked(name))return;
  S alias=read(L"Games",name.c_str());
+ if(!Games::candidate(Games::lower(path),full,alias))return;
+ Games::target=Games::windowId(h,name);
  if(!alias.empty()){category=clean(alias);return;}
- S skip=L"|explorer.exe|chrome.exe|firefox.exe|msedge.exe|opera.exe|brave.exe|discord.exe|vlc.exe|steam.exe|applicationframehost.exe|";
- if(skip.find(L"|"+name+L"|")!=S::npos)return;
- S dir=path;CharLowerBuffW(dir.data(),(DWORD)dir.size());
- if(!full&&dir.find(L"\\steamapps\\common\\")==S::npos&&dir.find(L"\\epic games\\")==S::npos)return;
  S title=product(exe);
  if(title.empty()||title.starts_with(L"Unreal Engine"))title=exe.stem();
  category=clean(title);
@@ -132,4 +132,3 @@ void check(){
 }
 
 #include "panel.inl"
-

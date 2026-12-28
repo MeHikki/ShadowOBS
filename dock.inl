@@ -33,12 +33,13 @@ void sync(){
  text(36,Frame::caption);
  text(49,Frame::stretchAll?L"Растянуть все захваты • Вкл":L"Растянуть все захваты • Выкл");
  EnableWindow(get(36),!Frame::stretchAll);EnableWindow(get(46),!Frame::stretchAll);
+ text(51,Games::smart?L"Умный выбор игры • Вкл":L"Умный выбор игры • Выкл");
  text(46,Frame::stretchAll?S(L"На весь холст"):S(L"Кадрирование   •   ")+Frame::names[Frame::mode]);
  text(47,Frame::confirm()?L"Запрос при выходе   •   Вкл":L"Запрос при выходе   •   Выкл");
  text(30,enabledOption(L"Sound")?L"Звук   •   Вкл":L"Звук   •   Выкл");
  text(32,read(L"Options",L"ByDate")==L"1"?L"По датам • Вкл":L"По датам • Выкл");
 }
-constexpr int height=1105;
+constexpr int height=1185;
 void layout(HWND h,int pos){
  RECT r;GetClientRect(h,&r);
  SCROLLINFO si{sizeof(si),SIF_RANGE|SIF_PAGE|SIF_POS,0,height-1,(UINT)r.bottom,pos};
@@ -55,10 +56,11 @@ void layout(HWND h,int pos){
  row(7,145,32);row(9,183,32,1);row(26,183,32,2);
  row(19,231,23);row(11,256,21);row(12,277,21);row(8,304,32);
  row(23,352,23);row(13,378,22);row(4,405,32,1);row(3,405,32,2);
- row(25,453,23);row(16,481,43);
+ if(HWND label=GetDlgItem(h,25))MoveWindow(label,12,453-offset,w-98,23,TRUE);
+ if(HWND edit=GetDlgItem(h,27))MoveWindow(edit,w-80,449-offset,92,30,TRUE);row(16,481,43);
  row(28,536,23);row(30,565,32,1);row(33,565,32,2);
  row(34,603,32,1);row(35,603,32,2);row(5,641,32,1);row(32,641,32,2);
- row(45,687,23);row(43,715,34,1);row(44,715,34,2);row(50,755,34);row(46,801,34);row(36,841,34);row(49,881,34);row(48,921,78);row(47,1001,34);row(41,1051,36);
+ row(45,687,23);row(43,715,34,1);row(44,715,34,2);row(50,755,34);row(46,801,34);row(36,841,34);row(49,881,34);row(48,921,78);row(47,1001,34);row(51,1041,34);row(52,1081,34);row(41,1131,36);
  InvalidateRect(h,nullptr,TRUE);
 }
 LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
@@ -100,7 +102,7 @@ void controls(HINSTANCE instance){
  add(7,L"Автозапуск буфера");add(9,L"Windows");add(26,L"В трей");
  add(19,L"Параметры видео",2);add(11,L"",1);add(12,L"",1);add(8,L"Настройки");
  add(23,L"Хранилище",2);add(13,L"",1);add(4,L"Открыть");add(3,L"Изменить");
- add(25,L"Горячие клавиши",2);add(16,L"",1);
+ add(27,L"Изменить");add(51,L"Умный выбор игры");add(52,L"Исключения");add(25,L"Горячие клавиши",2);add(16,L"",1);
  add(28,L"Расширенные настройки",2);add(30,L"Звук");add(33,L"Выбрать WAV");
  add(34,L"Прослушать");add(35,L"Сбросить");add(5,L"Правила");add(32,L"По датам");
  add(45,L"Цветовой профиль",2);add(43,L"Стандартный");add(44,L"Для крутых");add(50,L"OBS");

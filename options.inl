@@ -34,7 +34,7 @@ bool openSettings(){
 }
 void changePage(){
  advanced=!advanced;
- for(int i=1;i<=50;i++){
+ for(int i=1;i<=52;i++){
  HWND w=item(i);if(!w||i==40||i==18||i==6)continue;
  bool extra=i==5||i>=30;
  ShowWindow(w,advanced==extra?SW_SHOW:SW_HIDE);
@@ -49,7 +49,7 @@ void paintCards(HWND h){
  FillRect(dc,&ps.rcPaint,bg);
  auto brush=SelectObject(dc,surface);auto pen=SelectObject(dc,GetStockObject(NULL_PEN));
  int bounds[][2]={{72,270},{282,419},{431,530},{542,635}};
- if(advanced){int alt[][2]={{70,220},{224,333},{345,480},{492,594}};memcpy(bounds,alt,sizeof alt);}
+ if(advanced){int alt[][2]={{70,220},{224,333},{345,480},{492,636}};memcpy(bounds,alt,sizeof alt);}
  for(auto& row:bounds)RoundRect(dc,16,row[0],594,row[1],blue?10:20,blue?10:20);
  SelectObject(dc,pen);SelectObject(dc,brush);EndPaint(h,&ps);
 }

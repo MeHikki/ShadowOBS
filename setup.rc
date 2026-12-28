@@ -3,7 +3,7 @@
 101 RCDATA "ShadowOBS.dll"
 102 DIALOGEX 0,0,320,192
 STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_POPUP
-CAPTION "ShadowOBS — установка"
+CAPTION "ShadowOBS 0.9.9 — установка"
 FONT 10, "Segoe UI"
 BEGIN
  LTEXT "ShadowOBS   /   OBS Studio 33 x64", -1, 13,11,294,15
@@ -14,4 +14,26 @@ BEGIN
  LTEXT "При первом запуске плагин включает буфер и отключает запрос при выходе из OBS. Это можно изменить в ShadowOBS.", -1,13,120,294,32
  DEFPUSHBUTTON "Установить",IDOK,164,162,81,20
  PUSHBUTTON "Отмена",IDCANCEL,250,162,57,20
+END
+
+1 VERSIONINFO
+FILEVERSION 0,9,9,0
+PRODUCTVERSION 0,9,9,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "ProductName", "ShadowOBS"
+   VALUE "FileDescription", "ShadowOBS Setup"
+   VALUE "FileVersion", "0.9.9"
+   VALUE "ProductVersion", "0.9.9"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
 END

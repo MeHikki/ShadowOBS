@@ -11,11 +11,14 @@ S cfg(V c,const char* sec,const char* key){
 #include <commctrl.h>
 #include "options.inl"
 #include "integration.inl"
+#include "capture.inl"
+#include "bindings.inl"
 #include "framing.inl"
 #include "duration.inl"
 void refresh(){
  label(7,enabledOption(L"AutoStart")?L"Автозапуск   •   Вкл":L"Автозапуск   •   Выкл");
  if(advanced){
+ label(51,Games::smart?L"Умный выбор игры • Вкл":L"Умный выбор игры • Выкл");
  label(36,Frame::caption);
  label(49,Frame::stretchAll?L"Растянуть все захваты • Вкл":L"Растянуть все захваты • Выкл");
  EnableWindow(item(36),!Frame::stretchAll);EnableWindow(item(46),!Frame::stretchAll);
@@ -97,6 +100,9 @@ LRESULT CALLBACK panel(HWND h,UINT msg,WPARAM key,LPARAM data){
 
  case WM_COMMAND:
  switch(LOWORD(key)){
+ case 27:DialogBoxW(instance,MAKEINTRESOURCEW(302),GetAncestor((HWND)data,GA_ROOT),Keys::dialog);break;
+ case 51:if(saveOption(L"SmartCapture",Games::smart?L"0":L"1")){Games::load();foreground();Frame::tick();}break;
+ case 52:DialogBoxW(instance,MAKEINTRESOURCEW(301),GetAncestor((HWND)data,GA_ROOT),Games::dialog);break;
  case 40:
  if(Dock::create(instance)){
  if(advanced)changePage();
@@ -140,7 +146,7 @@ LRESULT CALLBACK panel(HWND h,UINT msg,WPARAM key,LPARAM data){
  SetTextColor(dc,(id==17||id==18&&violet||id==39)?accent:(id==48||id==20||id==21||id==24||id==31||id==13)?muted:ink);bool top=id==18||id==17;SetBkColor(dc,top?dark:card);return (LRESULT)(top?bg:surface);}
  case WM_DRAWITEM:{
  auto d=(DRAWITEMSTRUCT*)data;auto dc=d->hDC;
- bool active=(d->CtlID==15&&Duration::pending())||(d->CtlID==49&&Frame::stretchAll)||(d->CtlID==46&&!Frame::stretchAll&&Frame::mode!=Frame::Off)||(d->CtlID==47&&Frame::confirm())||(d->CtlID==9&&boot)||(d->CtlID==26&&minimized)||(d->CtlID==7&&enabledOption(L"AutoStart"))||(d->CtlID==30&&enabledOption(L"Sound"))||(d->CtlID==32&&read(L"Options",L"ByDate")==L"1")||d->CtlID==2||(d->CtlID==1&&obs_frontend_replay_buffer_active());
+ bool active=(d->CtlID==51&&Games::smart)||(d->CtlID==15&&Duration::pending())||(d->CtlID==49&&Frame::stretchAll)||(d->CtlID==46&&!Frame::stretchAll&&Frame::mode!=Frame::Off)||(d->CtlID==47&&Frame::confirm())||(d->CtlID==9&&boot)||(d->CtlID==26&&minimized)||(d->CtlID==7&&enabledOption(L"AutoStart"))||(d->CtlID==30&&enabledOption(L"Sound"))||(d->CtlID==32&&read(L"Options",L"ByDate")==L"1")||d->CtlID==2||(d->CtlID==1&&obs_frontend_replay_buffer_active());
  bool embedded=GetParent(d->hwndItem)==Dock::host;
  buttonFace(d,active,embedded);
  if(d->CtlID==9&&d->hwndItem==item(9)){
@@ -181,7 +187,7 @@ API bool obs_module_load(){
  auto font=[](int size,int weight){return CreateFontW(-size,0,0,0,weight,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");};
  normal=font(18,400);bold=font(20,600);large=font(32,700);
  auto add=[](int id,int x,int y,int w,const wchar_t* s=L"",HFONT f=nullptr){
- bool btn=id==15||id==49||id==36||id==46||id==47||themeButton(id)||id==40||id<10||id==26||id==30||id==32||(id>=33&&id<=35);
+ bool btn=id==27||id==51||id==52||id==15||id==49||id==36||id==46||id==47||themeButton(id)||id==40||id<10||id==26||id==30||id==32||(id>=33&&id<=35);
  HWND ctl=CreateWindowW(btn?L"BUTTON":L"STATIC",s,(((id>=30&&id!=40)||id==5)?0:WS_VISIBLE)|WS_CHILD|(btn?BS_OWNERDRAW:SS_ENDELLIPSIS|SS_NOPREFIX|SS_CENTERIMAGE),x,y,w,42,win,(HMENU)(INT_PTR)id,instance,nullptr);
  SendMessageW(ctl,WM_SETFONT,(WPARAM)(f?f:normal),TRUE);
  };
@@ -195,7 +201,7 @@ API bool obs_module_load(){
  add(21,34,371,150,L"Кодировщик");add(12,196,371,378);
  add(23,34,441,218,L"Хранилище",bold);add(4,264,441,174,L"Открыть папку");add(3,448,441,128,L"Изменить");
  add(13,34,483,540);
- add(25,34,546,540,L"Горячие клавиши",bold);add(16,34,585,540);
+ add(25,34,546,314,L"Горячие клавиши",bold);add(27,376,545,200,L"Изменить");add(16,34,585,540);
  add(17,21,646,304);add(6,333,646,258,L"Расширенные настройки");
  add(36,34,78,540,L"Источник • Авто");
  add(46,30,126,244);add(47,282,126,298);
@@ -206,6 +212,7 @@ API bool obs_module_load(){
  add(5,34,419,296,L"Правила сортировки");add(32,342,419,234);
  add(39,34,495,540,L"Цветовой профиль",bold);
  add(43,34,537,177,L"Стандартный");add(44,220,537,177,L"Для крутых");add(50,406,537,170,L"OBS");
+ add(51,34,587,300);add(52,346,587,228,L"Исключения");
  HWND hint=CreateWindowExW(WS_EX_TOPMOST,TOOLTIPS_CLASSW,nullptr,WS_POPUP|TTS_ALWAYSTIP,0,0,0,0,win,nullptr,instance,nullptr);
  if(hint){
  TOOLINFOW t{sizeof(t)};t.uFlags=TTF_IDISHWND|TTF_SUBCLASS;t.hwnd=win;t.uId=(UINT_PTR)item(9);
@@ -219,7 +226,7 @@ API bool obs_module_load(){
 API void obs_module_post_load(){
  
  
- Frame::init();last=replay();worker=std::thread(run);SetTimer(win,1,250,nullptr);autoPending=enabledOption(L"AutoStart");if(autoPending)SetTimer(win,2,3500,nullptr);
+ Games::load();Frame::init();last=replay();worker=std::thread(run);SetTimer(win,1,250,nullptr);autoPending=enabledOption(L"AutoStart");if(autoPending)SetTimer(win,2,3500,nullptr);
 }
 API void obs_module_unload(){
  KillTimer(win,2);KillTimer(win,1);KillTimer(win,3);

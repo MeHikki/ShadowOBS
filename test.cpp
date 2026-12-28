@@ -1,7 +1,24 @@
 #include "ShadowOBS.cpp"
 #include <cassert>
 #include <fstream>
+std::string modeTest="any_fullscreen",windowTest="prev";
+long long priorityTest=2;
 extern "C" {
+V obs_source_get_settings(V v){return v;}
+V obs_data_create(){return (V)1;}
+const char* obs_data_get_string(V,const char* k){return !strcmp(k,"window")?windowTest.c_str():modeTest.c_str();}
+long long obs_data_get_int(V,const char*){return priorityTest;}
+void obs_data_set_string(V,const char* k,const char* s){(!strcmp(k,"window")?windowTest:modeTest)=s;}
+void obs_data_set_int(V,const char*,long long i){priorityTest=i;}
+void obs_source_update(V,V){}
+void obs_data_release(V){}
+void obs_enum_hotkeys(EnumCB cb,V p){for(size_t i=1;i<=3;i++)cb(p,i,(V)i);}
+int obs_key_from_name(const char*){return 6;}
+V obs_data_create_from_json(const char*){return (V)1;}
+V obs_data_get_array(V,const char*){return (V)1;}
+void obs_data_array_release(V){}
+void obs_hotkey_load(size_t,V){}
+void config_set_string(V,const char*,const char*,const char*){}
 void obs_enum_hotkey_bindings(EnumCB cb,V p){for(size_t i=1;i<=3;i++)cb(p,i,(V)i);}
 V obs_hotkey_binding_get_hotkey(V k){return k;}
 const char* obs_hotkey_get_name(V k){return k==(V)1?"OBSBasic.StartReplayBuffer":k==(V)2?"OBSBasic.StopReplayBuffer":"OBSBasic.SaveReplayBuffer";}
@@ -83,6 +100,13 @@ int main(){
  P tmp=fs::current_path()/std::to_wstring(GetTickCount64());fs::create_directory(tmp);
  assert(obs_module_load());
  ini=tmp/L"test.ini";
+ Games::load();assert(Games::blocked(L"Telegram.EXE")&&!Games::blocked(L"mytelegram.exe"));
+ assert(Games::candidate(L"game",true,L"")&&!Games::candidate(L"game",false,L""));
+ Games::target=L"game:cls:game.exe";Games::manage((V)1);assert(modeTest=="window"&&windowTest=="game:cls:game.exe");
+ Games::target.clear();Games::manage((V)1);assert(windowTest.find("__shadowobs_idle__")!=std::string::npos);
+ Games::smart=false;Games::manage((V)1);assert(modeTest=="any_fullscreen"&&windowTest=="prev"&&priorityTest==2);
+ Keys::Edit e;e.keys[0]={"test",{0,6}};assert(!Keys::apply(e).empty()&&e.conflict);
+ for(int i:{301,302})assert(FindResourceW(nullptr,MAKEINTRESOURCEW(i),RT_DIALOG));
  assert(clean(L"..")==L"Desktop"&&clean(L"CON")==L"_CON");
  root=tmp;obs_module_post_load();Frame::verify();refresh();assert(Duration::draft==35);SendMessageW(item(14),TBM_SETPOS,TRUE,60);Duration::slide(item(14));assert(seconds==35&&Duration::pending());assert(Duration::store()&&seconds==300);assert(Duration::format(300)==L"5:00");
  WNDCLASSW cls{};cls.hInstance=instance;cls.lpfnWndProc=Dock::proc;cls.lpszClassName=L"TestDock";RegisterClassW(&cls);

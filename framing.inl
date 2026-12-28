@@ -88,6 +88,7 @@ bool inspect(V,V i,V){
  auto id=obs_source_get_id(src),uuid=obs_source_get_uuid(src),name=obs_source_get_name(src);
  if(!id||!uuid||!name)return true;
  bool game=!strcmp(id,"game_capture"),screen=!strcmp(id,"monitor_capture");
+ if(game)Games::manage(src);
  if(!game&&!screen&&strcmp(id,"window_capture"))return true;
  list.push_back({fs::u8path(uuid).wstring(),fs::u8path(name).wstring(),obs_sceneitem_get_id(i),
  obs_source_get_width(src),obs_source_get_height(src),obs_sceneitem_visible(i),game,screen});
